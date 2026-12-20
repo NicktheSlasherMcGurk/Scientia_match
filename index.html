@@ -345,6 +345,79 @@
     }
   }
 </style>
+<style id="home-polaroid-upgrade-v1">
+  /* ==========================================================================
+     OTTIMIZZAZIONE HOME (SMARTPHONE / TABLET / PC)
+     ========================================================================== */
+  #app-root > section.text-center {
+    max-width: 56rem;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  /* Mini-galleria ritratti in Home: griglia uniforme 2x2 su mobile, 4 colonne su tablet/PC */
+  #app-root > section.text-center > div.flex.items-center.justify-center.flex-wrap:first-of-type {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.65rem !important;
+    max-width: 40rem;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  #app-root > section.text-center > div.flex.items-center.justify-center.flex-wrap:first-of-type > div {
+    width: 100%;
+    min-width: 0;
+    padding: 0.75rem 0.5rem;
+    justify-content: center;
+  }
+
+  #app-root > section.text-center > div.flex.items-center.justify-center.flex-wrap:first-of-type > div span {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  @media (max-width: 639px) {
+    #app-root > section.text-center {
+      padding-top: 0.5rem !important;
+      padding-bottom: 1.5rem !important;
+    }
+
+    #app-root > section.text-center > h2 {
+      font-size: 2.1rem !important;
+      line-height: 1.12 !important;
+      margin-bottom: 0.75rem !important;
+    }
+
+    #app-root > section.text-center > p {
+      font-size: 0.94rem !important;
+      line-height: 1.5 !important;
+      margin-bottom: 1.25rem !important;
+      padding-left: 0.25rem;
+      padding-right: 0.25rem;
+    }
+
+    #app-root > section.text-center > div.flex.flex-col.sm\:flex-row {
+      gap: 0.65rem !important;
+      margin-bottom: 1.75rem !important;
+    }
+
+    #app-root > section.text-center > div.flex.flex-col.sm\:flex-row > button {
+      padding-top: 0.9rem !important;
+      padding-bottom: 0.9rem !important;
+      font-size: 0.98rem !important;
+    }
+  }
+
+  @media (min-width: 640px) {
+    #app-root > section.text-center > div.flex.items-center.justify-center.flex-wrap:first-of-type {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 1rem !important;
+    }
+  }
+</style>
 </head>
 <body class="font-sans antialiased selection:bg-brass-200 selection:text-indigo-ink-800 flex flex-col min-h-screen">
 
@@ -1871,6 +1944,10 @@
             selectedVerdict: null,
             verdictLang: 'it',       // 'it' | 'en'
             polaroidSearch: '',
+            polaroidTemplate: 'classic',
+            photoFit: 'auto',
+            photoZoom: 1,
+            photoOffsetY: 0,
             // Filtri database
             dbSearch: '',
             dbRegionFilter: 'all',
@@ -2387,6 +2464,69 @@
                             </div>
 
                             <!-- Azioni Download / Condivisione -->
+                            
+                            <!-- Controlli adattamento foto (visibili quando c'è una foto) -->
+                            ${state.uploadedImage ? `
+                                <div class="bg-paper-50 p-3.5 rounded-2xl border border-stone-200 space-y-3">
+                                    <div class="flex items-center justify-between gap-2 flex-wrap">
+                                        <span class="text-xs font-extrabold uppercase tracking-wider text-slate-600">Adattamento Foto</span>
+                                        <div class="flex flex-wrap gap-1.5">
+                                            ${PHOTO_FIT_MODES.map(m => {
+                                                const active = (state.photoFit || 'auto') === m.id;
+                                                return `
+                                                    <button type="button" onclick="setPhotoFit('${m.id}')"
+                                                        class="px-2.5 py-1 rounded-xl text-xs font-bold border transition-all
+                                                        ${active ? 'bg-indigo-ink-700 text-white border-indigo-ink-700 shadow-sm' : 'bg-white text-stone-700 border-stone-200 hover:bg-paper-200'}">
+                                                        ${m.emoji} ${m.label}
+                                                    </button>
+                                                `;
+                                            }).join('')}
+                                        </div>
+                                    </div>
+
+                                    ${(state.photoFit || 'auto') === 'cover' ? `
+                                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                                            <div>
+                                                <div class="flex justify-between text-[11px] font-bold text-slate-600 mb-1">
+                                                    <span>Zoom</span>
+                                                    <span id="photo-zoom-val">${Math.round((state.photoZoom || 1) * 100)}%</span>
+                                                </div>
+                                                <input type="range" min="1" max="1.8" step="0.05" value="${state.photoZoom || 1}"
+                                                    oninput="setPhotoZoom(this.value)" class="w-full accent-indigo-ink-700">
+                                            </div>
+                                            <div>
+                                                <div class="flex justify-between text-[11px] font-bold text-slate-600 mb-1">
+                                                    <span>Centratura verticale</span>
+                                                    <span>↕️</span>
+                                                </div>
+                                                <input type="range" min="-1" max="1" step="0.05" value="${state.photoOffsetY || 0}"
+                                                    oninput="setPhotoOffsetY(this.value)" class="w-full accent-indigo-ink-700">
+                                            </div>
+                                        </div>
+                                    ` : ''}
+                                </div>
+                            ` : ''}
+
+                            <!-- Selettore Template Polaroid -->
+                            <div>
+                                <label class="block text-sm font-bold text-slate-800 mb-2">
+                                    🎨 Stile Template Polaroid
+                                </label>
+                                <div class="grid grid-cols-2 sm:grid-cols-5 gap-1.5">
+                                    ${POLAROID_TEMPLATES.map(t => {
+                                        const isAct = (state.polaroidTemplate || 'classic') === t.id;
+                                        return `
+                                            <button type="button" onclick="setPolaroidTemplate('${t.id}')"
+                                                class="px-2.5 py-2 rounded-xl text-xs font-bold transition-all border flex items-center justify-center gap-1
+                                                ${isAct ? 'bg-indigo-ink-700 text-white border-indigo-ink-700 shadow-sm' : 'bg-paper-50 text-stone-700 border-stone-200 hover:bg-paper-200'}">
+                                                <span>${t.emoji}</span>
+                                                <span>${t.label}</span>
+                                            </button>
+                                        `;
+                                    }).join('')}
+                                </div>
+                            </div>
+
                             <div class="flex flex-col sm:flex-row gap-3 pt-2">
                                 <button onclick="downloadCard()" class="flex-1 px-5 py-3.5 rounded-2xl bg-gradient-to-r from-indigo-ink-800 to-indigo-ink-600 hover:from-indigo-ink-700 hover:to-indigo-ink-800 text-white font-bold shadow-md transition-all flex items-center justify-center gap-2">
                                     <span>⬇️</span>
@@ -2734,194 +2874,353 @@
             return finalLines.length;
         }
 
+        
+        const POLAROID_TEMPLATES = [
+            { id: 'classic',   label: 'Classica',  emoji: '🖼️' },
+            { id: 'vintage',   label: 'Vintage',   emoji: '🎞️' },
+            { id: 'midnight',  label: 'Notte Oro', emoji: '🌙' },
+            { id: 'editorial', label: 'Rivista',   emoji: '📰' },
+            { id: 'botanical', label: 'Accademia', emoji: '🌿' }
+        ];
+
+        const PHOTO_FIT_MODES = [
+            { id: 'auto',    label: 'Adatta auto', emoji: '✨' },
+            { id: 'cover',   label: 'Riempi',      emoji: '⬛' },
+            { id: 'contain', label: 'Foto intera', emoji: '🖼️' }
+        ];
+
+        function setPolaroidTemplate(tplId) {
+            state.polaroidTemplate = tplId;
+            render();
+        }
+
+        function setPhotoFit(mode) {
+            state.photoFit = mode;
+            if (mode !== 'cover') {
+                state.photoZoom = 1;
+                state.photoOffsetY = 0;
+            }
+            render();
+        }
+
+        function setPhotoZoom(val) {
+            state.photoZoom = parseFloat(val) || 1;
+            const lbl = document.getElementById('photo-zoom-val');
+            if (lbl) lbl.textContent = Math.round(state.photoZoom * 100) + '%';
+            drawShareCard();
+        }
+
+        function setPhotoOffsetY(val) {
+            state.photoOffsetY = parseFloat(val) || 0;
+            drawShareCard();
+        }
+
         function drawShareCard() {
             const canvas = document.getElementById('share-canvas');
             if (!canvas || !state.matchedScientist) return;
             const ctx = canvas.getContext('2d');
-            const s = state.matchedScientist;
-            const activeVerdict = state.selectedVerdict || s.verdict;
+            const item = state.matchedScientist;
+            const activeVerdict = state.selectedVerdict || item.verdict;
             const vCfg = VERDICTS[activeVerdict] || VERDICTS["theorizes like"];
+            const tpl = state.polaroidTemplate || 'classic';
+            const fitMode = state.photoFit || 'auto';
+            const zoom = state.photoZoom || 1;
+            const offsetY = state.photoOffsetY || 0;
 
             const W = 1080;
             const H = 1350;
 
-            // 1. Sfondo pergamena scientifica raffinata
+            // Palette dinamica per i 5 template
+            const THEMES = {
+                classic: {
+                    bg1: '#FCFBF7', bg2: '#EBE6DA', border: '#D6CFC2',
+                    header: '#1E3A5F', frameBg: '#FFFFFF',
+                    name: '#1E1B18', entity: '#132640', sub: '#57534E',
+                    boxBg: '#FFFFFF', boxBorder: '#E7E0D2', boxText: '#292524',
+                    quirk: '#57534E', credit: '#A8A29E', badgeRing: '#D99B26', dark: false
+                },
+                vintage: {
+                    bg1: '#F4EBD9', bg2: '#E3D3B5', border: '#C7B08A',
+                    header: '#6B4423', frameBg: '#FFFDF8',
+                    name: '#3B2818', entity: '#5C2E14', sub: '#6E553D',
+                    boxBg: '#FCF7EC', boxBorder: '#D5C09B', boxText: '#3B2818',
+                    quirk: '#6E553D', credit: '#8C7355', badgeRing: '#B45309', dark: false
+                },
+                midnight: {
+                    bg1: '#0F172A', bg2: '#1E293B', border: '#D4AF37',
+                    header: '#FDE68A', frameBg: '#1E293B',
+                    name: '#F8FAFC', entity: '#FCD34D', sub: '#CBD5E1',
+                    boxBg: 'rgba(15, 23, 42, 0.72)', boxBorder: '#475569', boxText: '#F1F5F9',
+                    quirk: '#CBD5E1', credit: '#94A3B8', badgeRing: '#F59E0B', dark: true
+                },
+                editorial: {
+                    bg1: '#FFFFFF', bg2: '#F3F4F6', border: '#132640',
+                    header: '#FFFFFF', frameBg: '#111827',
+                    name: '#111827', entity: '#1E3A5F', sub: '#4B5563',
+                    boxBg: '#F9FAFB', boxBorder: '#D1D5DB', boxText: '#111827',
+                    quirk: '#374151', credit: '#6B7280', badgeRing: '#1E3A5F', dark: false
+                },
+                botanical: {
+                    bg1: '#EFF5F0', bg2: '#DCE8DF', border: '#2D6A4F',
+                    header: '#1B4332', frameBg: '#FCFDFB',
+                    name: '#1B4332', entity: '#064E3B', sub: '#3B5E4C',
+                    boxBg: '#FFFFFF', boxBorder: '#B7D3C2', boxText: '#1B4332',
+                    quirk: '#2D6A4F', credit: '#6B8F7B', badgeRing: '#D97706', dark: false
+                }
+            };
+            const th = THEMES[tpl] || THEMES.classic;
+
+            // 1. Sfondo
             const bgGrad = ctx.createLinearGradient(0, 0, W, H);
-            bgGrad.addColorStop(0, '#FCFBF7');
-            bgGrad.addColorStop(1, '#EBE5D5');
+            bgGrad.addColorStop(0, th.bg1);
+            bgGrad.addColorStop(1, th.bg2);
             ctx.fillStyle = bgGrad;
             ctx.fillRect(0, 0, W, H);
 
-            // Cornice decorativa sottile
-            ctx.strokeStyle = '#D5CCB8';
-            ctx.lineWidth = 6;
-            roundRect(ctx, 28, 28, W - 56, H - 56, 40);
-            ctx.stroke();
+            // Cornice decorativa in base al template
+            if (tpl === 'editorial') {
+                ctx.fillStyle = '#132640';
+                ctx.fillRect(0, 0, W, 102);
+                ctx.strokeStyle = th.border;
+                ctx.lineWidth = 8;
+                ctx.strokeRect(18, 18, W - 36, H - 36);
+            } else if (tpl === 'botanical') {
+                ctx.strokeStyle = th.border;
+                ctx.lineWidth = 5;
+                roundRect(ctx, 24, 24, W - 48, H - 48, 36);
+                ctx.stroke();
+                ctx.strokeStyle = '#D97706';
+                ctx.lineWidth = 2;
+                roundRect(ctx, 38, 38, W - 76, H - 76, 28);
+                ctx.stroke();
+            } else {
+                ctx.strokeStyle = th.border;
+                ctx.lineWidth = tpl === 'midnight' ? 5 : 6;
+                roundRect(ctx, 28, 28, W - 56, H - 56, 40);
+                ctx.stroke();
+            }
 
             // 2. Intestazione brand
-            ctx.fillStyle = '#1E3A5F';
-            ctx.font = '800 26px "Plus Jakarta Sans", sans-serif';
+            ctx.fillStyle = th.header;
+            ctx.font = tpl === 'editorial'
+                ? '900 30px "Plus Jakarta Sans", sans-serif'
+                : '800 26px "Plus Jakarta Sans", sans-serif';
             ctx.textAlign = 'center';
-            ctx.fillText('🔬  SCIENTIA MATCH  •  CHE SCIENZIATO SEI?', W / 2, 86);
+            ctx.fillText('🔬  SCIENTIA MATCH  •  CHE SCIENZIATO SEI?', W / 2, tpl === 'editorial' ? 66 : 84);
 
-            // 3. Riquadro Foto (centrato 880x550)
-            const photoX = 100;
-            const photoY = 116;
-            const photoW = 880;
-            const photoH = 550;
+            // 3. Riquadro Foto adattabile all'orientamento della foto caricata
+            let photoW = 880;
+            let photoH = 540;
+            if (state.uploadedImage && fitMode === 'auto') {
+                const ratio = state.uploadedImage.width / state.uploadedImage.height;
+                if (ratio < 0.85) {
+                    // Foto verticale (ritratto): riquadro più stretto e leggermente più alto
+                    photoH = 570;
+                    photoW = Math.max(500, Math.min(720, Math.round(photoH * ratio)));
+                } else if (ratio > 1.45) {
+                    // Foto panoramica: riquadro largo e proporzionato
+                    photoW = 900;
+                    photoH = Math.max(460, Math.min(540, Math.round(photoW / ratio)));
+                } else {
+                    // Foto quadrata o 4:3
+                    photoH = 550;
+                    photoW = Math.max(600, Math.min(860, Math.round(photoH * ratio)));
+                }
+            }
+            const photoX = Math.round((W - photoW) / 2);
+            const photoY = tpl === 'editorial' ? 124 : 114;
+            const framePad = tpl === 'vintage' ? 24 : 16;
+            const frameBottomPad = tpl === 'vintage' ? 46 : 16;
 
+            // Cornice Polaroid
             ctx.save();
-            ctx.shadowColor = 'rgba(19, 38, 64, 0.14)';
-            ctx.shadowBlur = 24;
-            ctx.shadowOffsetY = 10;
-            ctx.fillStyle = '#FFFFFF';
-            roundRect(ctx, photoX - 16, photoY - 16, photoW + 32, photoH + 32, 34);
+            ctx.shadowColor = th.dark ? 'rgba(0, 0, 0, 0.45)' : 'rgba(30, 27, 24, 0.16)';
+            ctx.shadowBlur = 26;
+            ctx.shadowOffsetY = 12;
+            ctx.fillStyle = th.frameBg;
+            roundRect(ctx, photoX - framePad, photoY - framePad, photoW + framePad * 2, photoH + framePad + frameBottomPad, tpl === 'vintage' ? 16 : 32);
             ctx.fill();
             ctx.restore();
 
             ctx.save();
-            roundRect(ctx, photoX, photoY, photoW, photoH, 24);
+            roundRect(ctx, photoX, photoY, photoW, photoH, tpl === 'vintage' ? 8 : 22);
             ctx.clip();
 
             if (state.uploadedImage) {
                 const img = state.uploadedImage;
                 const imgRatio = img.width / img.height;
                 const boxRatio = photoW / photoH;
-                let drawW, drawH, offsetX, offsetY;
-                if (imgRatio > boxRatio) {
-                    drawH = photoH;
-                    drawW = img.width * (photoH / img.height);
-                    offsetX = photoX - (drawW - photoW) / 2;
-                    offsetY = photoY;
+
+                if (fitMode === 'contain') {
+                    // Sfondo sfocato armonizzato ricavato dalla foto stessa
+                    ctx.save();
+                    ctx.filter = 'blur(22px) brightness(0.88)';
+                    let bgW, bgH;
+                    if (imgRatio > boxRatio) {
+                        bgH = photoH * 1.15;
+                        bgW = bgH * imgRatio;
+                    } else {
+                        bgW = photoW * 1.15;
+                        bgH = bgW / imgRatio;
+                    }
+                    ctx.drawImage(img, photoX + (photoW - bgW) / 2, photoY + (photoH - bgH) / 2, bgW, bgH);
+                    ctx.restore();
+
+                    // Foto intera centrata senza tagli
+                    let drawW, drawH;
+                    if (imgRatio > boxRatio) {
+                        drawW = photoW;
+                        drawH = photoW / imgRatio;
+                    } else {
+                        drawH = photoH;
+                        drawW = photoH * imgRatio;
+                    }
+                    ctx.drawImage(img, photoX + (photoW - drawW) / 2, photoY + (photoH - drawH) / 2, drawW, drawH);
                 } else {
-                    drawW = photoW;
-                    drawH = img.height * (photoW / img.width);
-                    offsetX = photoX;
-                    offsetY = photoY - (drawH - photoH) / 2;
+                    // Modalità 'auto' o 'cover' (con zoom e centratura verticale)
+                    const activeZoom = fitMode === 'cover' ? zoom : 1;
+                    let baseW, baseH;
+                    if (imgRatio > boxRatio) {
+                        baseH = photoH;
+                        baseW = img.width * (photoH / img.height);
+                    } else {
+                        baseW = photoW;
+                        baseH = img.height * (photoW / img.width);
+                    }
+                    const drawW = baseW * activeZoom;
+                    const drawH = baseH * activeZoom;
+                    const maxShiftY = Math.max(0, (drawH - photoH) / 2);
+                    const shiftY = fitMode === 'cover' ? offsetY * maxShiftY : 0;
+                    const drawX = photoX + (photoW - drawW) / 2;
+                    const drawY = photoY + (photoH - drawH) / 2 + shiftY;
+                    ctx.drawImage(img, drawX, drawY, drawW, drawH);
                 }
-                ctx.drawImage(img, offsetX, offsetY, drawW, drawH);
             } else {
-                // Placeholder elegante con invito discreto
                 const phGrad = ctx.createLinearGradient(photoX, photoY, photoX + photoW, photoY + photoH);
-                phGrad.addColorStop(0, '#F5F2EA');
-                phGrad.addColorStop(1, '#E2DDD0');
+                phGrad.addColorStop(0, th.dark ? '#1E293B' : '#F6F4EE');
+                phGrad.addColorStop(1, th.dark ? '#0F172A' : '#E7E0D2');
                 ctx.fillStyle = phGrad;
                 ctx.fillRect(photoX, photoY, photoW, photoH);
 
-                ctx.fillStyle = '#475569';
-                ctx.font = '700 24px "Plus Jakarta Sans", sans-serif';
+                if (!true) {
+                    ctx.fillStyle = th.header;
+                    ctx.font = '130px sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('🔬', W / 2, photoY + 265);
+                }
+
+                ctx.fillStyle = th.sub;
+                ctx.font = '700 26px "Plus Jakarta Sans", sans-serif';
                 ctx.textAlign = 'center';
                 ctx.fillText('Carica una foto per personalizzare la Polaroid', W / 2, photoY + photoH - 42);
             }
             ctx.restore();
 
+            // Calcolo dinamico delle posizioni testuali sotto la foto
+            const afterPhotoY = photoY + photoH + frameBottomPad;
+
             // 4. Nome Persona
             const displayName = state.personName.trim() || 'Il Tuo Nome';
-            ctx.fillStyle = '#132640';
-            ctx.font = '800 56px "Fraunces", Georgia, serif';
+            ctx.fillStyle = th.name;
+            ctx.font = '800 54px "Fraunces", Georgia, serif';
             ctx.textAlign = 'center';
-            ctx.fillText(displayName, W / 2, 746, W - 120);
+            const nameY = Math.max(740, afterPhotoY + 58);
+            ctx.fillText(displayName, W / 2, nameY, W - 120);
 
-            // 5. Pillola Frase Ironica (IT / EN)
+            // 5. Pillola Frase Ironica
             const verdictText = getVerdictLabel(activeVerdict);
-            const pillW = Math.max(400, Math.min(780, verdictText.length * 24 + 170));
-            const pillH = 66;
+            const pillW = Math.max(400, Math.min(780, verdictText.length * 25 + 170));
+            const pillH = 64;
             const pillX = (W - pillW) / 2;
-            const pillY = 772;
+            const pillY = nameY + 24;
 
             ctx.fillStyle = vCfg.hexBg;
-            roundRect(ctx, pillX, pillY, pillW, pillH, 33);
+            roundRect(ctx, pillX, pillY, pillW, pillH, 32);
             ctx.fill();
 
             ctx.fillStyle = vCfg.hexText;
-            ctx.font = '800 32px "Plus Jakarta Sans", sans-serif';
+            ctx.font = '800 31px "Plus Jakarta Sans", sans-serif';
             ctx.textAlign = 'center';
-            ctx.fillText(`${vCfg.emoji}  ${verdictText}`, W / 2, pillY + 44, pillW - 44);
+            ctx.fillText(`${vCfg.emoji}  ${verdictText}`, W / 2, pillY + 43, pillW - 44);
 
-            // 6. Nome Scienziato
-            ctx.fillStyle = '#132640';
-            ctx.font = '800 56px "Fraunces", Georgia, serif';
+            // 6. Nome Personaggio / Scienziato
+            const entityY = pillY + 128;
+            ctx.fillStyle = th.entity;
+            ctx.font = '800 54px "Fraunces", Georgia, serif';
             ctx.textAlign = 'center';
-            ctx.fillText(s.name, W / 2, 910, W - 120);
+            ctx.fillText(item.name, W / 2, entityY, W - 120);
 
-            // 7. Origine, Disciplina & Epoca
-            ctx.fillStyle = '#64748B';
-            ctx.font = '700 24px "Plus Jakarta Sans", sans-serif';
-            ctx.fillText(`${formatOrigin(s.origin)}  •  ${s.discipline}  •  ${s.era}`, W / 2, 954, W - 120);
+            // 7. Sottotitolo
+            ctx.fillStyle = th.sub;
+            ctx.font = '700 22px "Plus Jakarta Sans", sans-serif';
+            ctx.fillText(`${item.discipline}  •  ${formatOrigin(item.origin)}  •  ${item.era}`, W / 2, entityY + 40, W - 120);
 
-            // 8. Box Sunto Caratteristiche
+            // 8. Box Sunto Caratteriale
             const boxX = 84;
-            const boxY = 984;
+            const boxY = entityY + 64;
             const boxW = W - 168;
-            const boxH = 264;
+            const boxH = Math.max(210, 1254 - boxY);
 
-            ctx.save();
-            ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
-            ctx.strokeStyle = '#D5CCB8';
-            ctx.lineWidth = 3;
+            ctx.fillStyle = th.boxBg;
+            ctx.strokeStyle = th.boxBorder;
+            ctx.lineWidth = 2.5;
             roundRect(ctx, boxX, boxY, boxW, boxH, 28);
             ctx.fill();
             ctx.stroke();
-            ctx.restore();
 
-            ctx.fillStyle = '#1E3A5F';
-            ctx.font = '800 20px "Plus Jakarta Sans", sans-serif';
-            ctx.textAlign = 'center';
-            ctx.fillText('PROFILO CARATTERIALE & SCOPERTA ICONICA', W / 2, boxY + 38);
-
-            ctx.fillStyle = '#1E293B';
+            ctx.fillStyle = th.boxText;
             ctx.font = '600 24px "Plus Jakarta Sans", sans-serif';
-            wrapCanvasText(ctx, `“${s.personality}”`, W / 2, boxY + 76, boxW - 64, 32, 3);
+            ctx.textAlign = 'center';
+            wrapCanvasText(ctx, item.personality, W / 2, boxY + 46, boxW - 64, 33, 4);
 
-            ctx.strokeStyle = '#EBE5D5';
+            const sepY = boxY + Math.min(168, boxH - 68);
+            ctx.strokeStyle = th.boxBorder;
             ctx.lineWidth = 2;
             ctx.beginPath();
-            ctx.moveTo(boxX + 48, boxY + 180);
-            ctx.lineTo(boxX + boxW - 48, boxY + 180);
+            ctx.moveTo(boxX + 48, sepY);
+            ctx.lineTo(boxX + boxW - 48, sepY);
             ctx.stroke();
 
-            ctx.fillStyle = '#475569';
-            ctx.font = '600 21px "Plus Jakarta Sans", sans-serif';
-            wrapCanvasText(ctx, `🔬 ${s.discovery}  •  🧠 ${s.method}`, W / 2, boxY + 214, boxW - 64, 28, 2);
-
-            // 9. Crediti discreti in fondo
-            ctx.fillStyle = '#94A3B8';
+            ctx.fillStyle = th.quirk;
             ctx.font = '600 20px "Plus Jakarta Sans", sans-serif';
-            ctx.fillText('Un\'idea di Nicola Cavani e Diletta Tavoni', W / 2, 1296);
+            wrapCanvasText(ctx, `✨ ${item.quirk}`, W / 2, sepY + 32, boxW - 64, 27, 2);
 
-            // Rendering del ritratto SVG unico via Blob URL (sia al centro se manca la foto, sia nel badge circolare)
+            // 9. Crediti discreti
+            ctx.fillStyle = th.credit;
+            ctx.font = '600 20px "Plus Jakarta Sans", sans-serif';
+            ctx.fillText("Un'idea di Nicola Cavani e Diletta Tavoni", W / 2, 1300);
+
+            // 10. Medaglione circolare SVG
             try {
-                const svgMarkup = renderScientistAvatarSVG(s, "");
+                const svgMarkup = renderScientistAvatarSVG(item, '');
                 const svgBlob = new Blob([svgMarkup], { type: 'image/svg+xml;charset=utf-8' });
                 const url = URL.createObjectURL(svgBlob);
-                const avatarImg = new Image();
-                avatarImg.onload = function () {
-                    if (!state.uploadedImage) {
-                        // Ritratto grande al centro del riquadro Polaroid
-                        const size = 340;
-                        ctx.drawImage(avatarImg, W / 2 - size / 2, photoY + 68, size, size);
+                const badgeImg = new Image();
+                badgeImg.onload = function () {
+                    if (true && !state.uploadedImage) {
+                        const size = Math.min(320, photoH - 120);
+                        ctx.drawImage(badgeImg, W / 2 - size / 2, photoY + 42, size, size);
                     }
-                    // Badge circolare in basso a destra del riquadro foto
-                    const bx = photoX + photoW - 92;
-                    const by = photoY + photoH - 92;
+                    const bx = photoX + photoW - 86;
+                    const by = photoY + photoH - 86;
                     ctx.save();
-                    ctx.shadowColor = 'rgba(19, 38, 64, 0.24)';
-                    ctx.shadowBlur = 16;
+                    ctx.shadowColor = 'rgba(30,27,24,0.28)';
+                    ctx.shadowBlur = 18;
                     ctx.fillStyle = '#FCFBF7';
                     ctx.beginPath();
                     ctx.arc(bx, by, 76, 0, Math.PI * 2);
                     ctx.fill();
-                    ctx.strokeStyle = '#D99B26';
+                    ctx.strokeStyle = th.badgeRing;
                     ctx.lineWidth = 5;
                     ctx.stroke();
                     ctx.restore();
 
-                    ctx.drawImage(avatarImg, bx - 68, by - 68, 136, 136);
+                    ctx.drawImage(badgeImg, bx - 68, by - 68, 136, 136);
                     URL.revokeObjectURL(url);
                 };
-                avatarImg.src = url;
+                badgeImg.src = url;
             } catch (err) {
-                console.warn('Avatar SVG non renderizzato su canvas:', err);
+                console.warn('Badge SVG non renderizzato su canvas:', err);
             }
         }
 
