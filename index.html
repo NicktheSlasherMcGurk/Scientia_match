@@ -2937,35 +2937,35 @@
                     header: '#1E3A5F', frameBg: '#FFFFFF',
                     name: '#1E1B18', entity: '#132640', sub: '#57534E',
                     boxBg: '#FFFFFF', boxBorder: '#E7E0D2', boxText: '#292524',
-                    quirk: '#57534E', credit: '#A8A29E', badgeRing: '#D99B26', dark: false
+                    legacy: '#57534E', credit: '#A8A29E', badgeRing: '#D99B26', dark: false
                 },
                 vintage: {
                     bg1: '#F4EBD9', bg2: '#E3D3B5', border: '#C7B08A',
                     header: '#6B4423', frameBg: '#FFFDF8',
                     name: '#3B2818', entity: '#5C2E14', sub: '#6E553D',
                     boxBg: '#FCF7EC', boxBorder: '#D5C09B', boxText: '#3B2818',
-                    quirk: '#6E553D', credit: '#8C7355', badgeRing: '#B45309', dark: false
+                    legacy: '#6E553D', credit: '#8C7355', badgeRing: '#B45309', dark: false
                 },
                 midnight: {
                     bg1: '#0F172A', bg2: '#1E293B', border: '#D4AF37',
                     header: '#FDE68A', frameBg: '#1E293B',
                     name: '#F8FAFC', entity: '#FCD34D', sub: '#CBD5E1',
                     boxBg: 'rgba(15, 23, 42, 0.72)', boxBorder: '#475569', boxText: '#F1F5F9',
-                    quirk: '#CBD5E1', credit: '#94A3B8', badgeRing: '#F59E0B', dark: true
+                    legacy: '#CBD5E1', credit: '#94A3B8', badgeRing: '#F59E0B', dark: true
                 },
                 editorial: {
                     bg1: '#FFFFFF', bg2: '#F3F4F6', border: '#132640',
                     header: '#FFFFFF', frameBg: '#111827',
                     name: '#111827', entity: '#1E3A5F', sub: '#4B5563',
                     boxBg: '#F9FAFB', boxBorder: '#D1D5DB', boxText: '#111827',
-                    quirk: '#374151', credit: '#6B7280', badgeRing: '#1E3A5F', dark: false
+                    legacy: '#374151', credit: '#6B7280', badgeRing: '#1E3A5F', dark: false
                 },
                 botanical: {
                     bg1: '#EFF5F0', bg2: '#DCE8DF', border: '#2D6A4F',
                     header: '#1B4332', frameBg: '#FCFDFB',
                     name: '#1B4332', entity: '#064E3B', sub: '#3B5E4C',
                     boxBg: '#FFFFFF', boxBorder: '#B7D3C2', boxText: '#1B4332',
-                    quirk: '#2D6A4F', credit: '#6B8F7B', badgeRing: '#D97706', dark: false
+                    legacy: '#2D6A4F', credit: '#6B8F7B', badgeRing: '#D97706', dark: false
                 }
             };
             const th = THEMES[tpl] || THEMES.classic;
@@ -3181,14 +3181,14 @@
             ctx.lineTo(boxX + boxW - 48, sepY);
             ctx.stroke();
 
-            ctx.fillStyle = th.quirk;
+            ctx.fillStyle = th.legacy;
             ctx.font = '600 20px "Plus Jakarta Sans", sans-serif';
-            wrapCanvasText(ctx, `✨ ${item.quirk}`, W / 2, sepY + 32, boxW - 64, 27, 2);
+            wrapCanvasText(ctx, `🏛️ ${item.legacy}`, W / 2, sepY + 32, boxW - 64, 27, 2);
 
             // 9. Crediti discreti
             ctx.fillStyle = th.credit;
             ctx.font = '600 20px "Plus Jakarta Sans", sans-serif';
-            ctx.fillText("Un'idea di Nicola Cavani e Diletta Tavoni", W / 2, 1300);
+            ctx.fillText("Un'idea di Nicola Cavani", W / 2, 1300);
 
             // 10. Medaglione circolare SVG
             try {
